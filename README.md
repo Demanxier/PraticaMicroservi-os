@@ -1,4 +1,34 @@
-Docker: Utilização prática no cenário de Microsserviços
-Denilson Bonatti, Instrutor - Digital Innovation One
+# Prática de Containers e Load Balancing (Docker + Nginx + PHP + MySQL)
 
-Muito se tem falado de containers e consequentemente do Docker no ambiente de desenvolvimento. Mas qual a real função de um container no cenários de microsserviços? Qual a real função e quais exemplos práticos podem ser aplicados no dia a dia? Essas são algumas das questões que serão abordadas de forma prática pelo Expert Instructor Denilson Bonatti nesta Live Coding. IMPORTANTE: Agora nossas Live Codings acontecerão no canal oficial da dio._ no YouTube. Então, já corre lá e ative o lembrete! Pré-requisitos: Conhecimentos básicos em Linux, Docker e AWS.
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white)
+![Nginx](https://img.shields.io/badge/Nginx-Proxy-009639?style=flat-square&logo=nginx&logoColor=white)
+![PHP](https://img.shields.io/badge/PHP-8.2-777BB4?style=flat-square&logo=php&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?style=flat-square&logo=mysql&logoColor=white)
+
+Laboratório prático de conteinerização inspirado no desafio da DIO: um proxy reverso em **Nginx** distribuindo requisições para instâncias **PHP** que gravam o `hostname` do container responsável em um banco **MySQL** (`banco.sql`), permitindo enxergar o balanceamento de carga funcionando na prática.
+
+## Arquitetura do lab
+
+```mermaid
+flowchart LR
+    U["Navegador / curl (:4500)"] --> N["Nginx (Proxy Reverso)"]
+    N --> P1["Container PHP"]
+    P1 --> DB[("MySQL (tabela dados)")]
+```
+
+## Como rodar com Docker Compose
+
+```bash
+git clone https://github.com/Demanxier/PraticaMicroservi-os.git
+cd PraticaMicroservi-os
+
+cp .env.example .env
+# Ajuste os IPs/nomes de serviço no nginx.conf (ex.: app:80) para uso local em Docker Compose
+docker compose up -d --build
+```
+
+> **Nota:** o `nginx.conf` original guarda os IPs internos usados no laboratório em cluster AWS (`172.31.0.x`). Para rodar apenas com Docker Compose local, troque os entries do bloco `upstream all` para `server app:80;`.
+
+## Licença
+
+MIT — veja [LICENSE](LICENSE).

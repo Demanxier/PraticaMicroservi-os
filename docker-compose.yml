@@ -1,0 +1,30 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-rootpass}
+      MYSQL_DATABASE: ${DB_NAME:-meubanco}
+    volumes:
+      - ./banco.sql:/docker-entrypoint-initdb.d/banco.sql
+
+  app:
+    image: php:8.2-apache
+    environment:
+      DB_HOST: mysql
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-rootpass}
+      DB_NAME: ${DB_NAME:-meubanco}
+    volumes:
+      - ./index.php:/var/www/html/index.php
+    command: bash -c "docker-php-ext-install mysqli && apache2-foreground"
+    depends_on:
+      - mysql
+
+  nginx:
+    build:
+      context: .
+      dockerfile: dockerfile
+    ports:
+      - "4500:4500"
+    depends_on:
+      - app
